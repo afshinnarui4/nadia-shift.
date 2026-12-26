@@ -38,7 +38,7 @@ javac \
     -classpath "$ANDROID_JAR" \
     -d "$OBJ" \
     "$GEN/com/example/hello/R.java" \
-    "$PROJECT/src/com/example/hello/MainActivity.java"
+    $(find "$PROJECT/src" -name "*.java")
 
 echo "=== Step 4: DEX ==="
 dx --dex --output="$BUILD/classes.dex" "$OBJ"
@@ -47,6 +47,10 @@ echo "=== Step 5: Package APK ==="
 cp "$APK_DIR/app-unaligned.apk" "$APK_DIR/app.apk"
 cd "$BUILD" && zip -j "$APK_DIR/app.apk" classes.dex
 cd "$PROJECT"
+
+echo "=== Step 5.5: Align APK ==="
+zipalign -f 4 "$APK_DIR/app.apk" "$APK_DIR/app-aligned.apk"
+mv "$APK_DIR/app-aligned.apk" "$APK_DIR/app.apk"
 
 echo "=== Step 6: Sign ==="
 if [ ! -f "$HOME/.debug.keystore" ]; then
